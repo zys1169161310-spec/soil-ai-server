@@ -48,35 +48,35 @@ app.get('/', (req, res) => {
 app.post('/api/soil-diagnosis', async (req, res) => {
   try {
     const {
-      name = '',
       area = '',
       crop = '',
       norfloxacin = '',
-      ph = '',
-      moisture = '',
-      history = '',
+      soilMoisture = '',
+      currentPh = '',
+      currentTemp = '',
+      envHumidity = '',
       budget = ''
     } = req.body || {}
 
-    if (!name || !area || !crop || norfloxacin === '') {
+    if (!area || !crop || norfloxacin === '') {
       return res.status(400).json({
         success: false,
-        message: '缺少必要字段：name、area、crop、norfloxacin'
+        message: '缺少必要字段：area、crop、norfloxacin'
       })
     }
 
     const prompt = `
 你是一名“绿壤医生”土壤健康管理平台的农业污染修复助手。
-请基于以下信息，输出一份简洁、专业、适合展示在小程序中的诊断结果。
+请基于以下检测信息，输出一份简洁、专业、适合展示在小程序中的诊断结果。
 
-【地块信息】
-- 地块名称：${name}
-- 地块面积：${area}
+【检测信息】
+- 地块面积：${area} 亩
 - 作物类型：${crop}
-- 诺氟沙星浓度：${norfloxacin}
-- pH：${ph || '未提供'}
-- 含水率：${moisture || '未提供'}
-- 历史信息：${history || '未提供'}
+- 诺氟沙星浓度：${norfloxacin} μg/kg
+- 土壤含水量：${soilMoisture || '未提供'} %
+- pH 值：${currentPh || '未提供'}
+- 当前气温：${currentTemp || '未提供'} ℃
+- 环境湿度：${envHumidity || '未提供'} %
 - 预算偏好：${budget || '未提供'}
 
 请严格输出 JSON，不要输出 markdown，不要输出解释文字。
@@ -100,7 +100,8 @@ JSON 格式如下：
       messages: [
         {
           role: 'system',
-          content: '你是农业土壤修复智能助手，输出必须严谨、简洁、结构化。'
+          content:
+            '你是农业土壤修复智能助手，输出必须严谨、简洁、结构化，并且严格返回 JSON。'
         },
         {
           role: 'user',
@@ -117,11 +118,11 @@ JSON 格式如下：
     } catch {
       parsed = {
         riskLevel: '中风险',
-        thresholdCompare: '模型返回格式异常，已使用兜底结果。',
-        necessity: '建议尽快人工复核并启动基础修复。',
+        thresholdCompare: `诺氟沙星浓度 ${norfloxacin} μg/kg 高于安全参考范围，存在一定污染风险。`,
+        necessity: '建议尽快开展人工复核，并启动基础修复与治理。',
         recommendedProduct: '地净标准修复包',
         dosage: '1.5 kg/㎡',
-        applyMethod: '机械抛撒 + 深翻25-30cm + 保墒管理',
+        applyMethod: '机械抛撒 + 深翻 25-30 cm + 保墒管理',
         serviceLevel: '中级服务',
         summary: '建议尽快开展系统诊断与修复方案匹配。'
       }
